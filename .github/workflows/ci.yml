@@ -26,13 +26,13 @@ jobs:
           for f in ui/*.js; do node --check "$f"; done
 
   go:
-    runs-on: ubuntu-latest
+    # Code imports golang.org/x/sys/windows and internal/webhost (Windows-only
+    # build constraints), so vet/test must run on Windows.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
-      # main.go embeds all:ui, which is committed, so no placeholder needed.
-      - run: go vet -tags webkit2_41 ./...
-      - run: go test -tags webkit2_41 ./...
+      - run: go vet ./...
+      - run: go test ./...
